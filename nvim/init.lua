@@ -570,6 +570,11 @@ require("lazy").setup({
 
 			-- Allows extra capabilities provided by blink.cmp
 			"saghen/blink.cmp",
+
+			{
+				"mikavilpas/blink-ripgrep.nvim",
+				version = "*",
+			},
 		},
 		config = function()
 			-- Brief aside: **What is LSP?**
@@ -947,9 +952,20 @@ require("lazy").setup({
 			},
 
 			sources = {
-				default = { "lsp", "path", "snippets", "lazydev" },
+				default = { "lsp", "path", "snippets", "buffer", "lazydev", "ripgrep" },
 				providers = {
 					lazydev = { module = "lazydev.integrations.blink", score_offset = 100 },
+					ripgrep = {
+						module = "blink-ripgrep",
+						name = "Ripgrep",
+						score_offset = -5,
+						opts = {
+							prefix_min_len = 2,
+							project_root_marker = ".git",
+							project_root_fallback = true,
+							search_casing = "--ignore-case",
+						},
+					},
 				},
 			},
 

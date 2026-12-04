@@ -1136,6 +1136,9 @@ vim.opt.directory:prepend(vim.fn.expand("~/.local/state/nvim/swap//"))
 vim.opt.expandtab = false -- et
 vim.cmd.colorscheme("industry")
 vim.opt.wrap = false
+-- vim.opt.autocomplete = true
+-- vim.opt.completeopt=popup
+-- vim.opt.complete=.^5,w^5,b^5,u^5
 
 vim.cmd([[
   highlight Normal guibg=NONE ctermbg=NONE

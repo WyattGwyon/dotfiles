@@ -214,39 +214,116 @@ vim.keymap.set("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to the left wind
 vim.keymap.set("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right window" })
 vim.keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
 vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
-vim.keymap.set("i", "{<CR>", "{<CR>}<Esc>O", { noremap = true })
+
+-- Typing { and pressing Enter will drop down on tabbed line and close }
+--vim.keymap.set("i", "{<CR>", "{<CR>}<Esc>O", { noremap = true })
+vim.keymap.set("i", "{<CR>", function()
+	return "{\n}\27O"
+end, {
+	expr = true,
+	noremap = true,
+	desc = "Insert braces on separate lines",
+})
+
 vim.keymap.set("i", "(", "()<Esc>i", { noremap = true })
+vim.keymap.set("i", "<", "<><Esc>i", { noremap = true })
 vim.keymap.set("i", "[", "[]<Esc>i", { noremap = true })
 vim.keymap.set("n", "<C-h>", "hxph", { desc = "Swap chars to left" })
 vim.keymap.set("n", "<C-l>", "xp", { desc = "Swap chars to right" })
 vim.keymap.set("n", "<C-k>", "ddkP", { desc = "Swap lines above" })
 vim.keymap.set("n", "<C-j>", "ddp", { desc = "Swap lines below" })
+vim.keymap.set("n", "<leader>n", vim.cmd.bnext)
+vim.keymap.set("n", "<leader>p", vim.cmd.bprevious)
+vim.keymap.set("n", "<leader>w", "<C-w>")
+--(
+-- Navigate between splits using leader + hjkl
+--vim.keymap.set("n", "<leader>h", "<C-w>h", { desc = "Move to left window" })
+--vim.keymap.set("n", "<leader>j", "<C-w>j", { desc = "Move to bottom window" })
+--vim.keymap.set("n", "<leader>k", "<C-w>k", { desc = "Move to top window" })
+--vim.keymap.set("n", "<leader>l", "<C-w>l", { desc = "Move to right window" })
+--
+---- Navigate between splits using leader + hjkl
+--vim.keymap.set("n", "<leader>H", "<C-w>H", { desc = "Move window to left " })
+--vim.keymap.set("n", "<leader>J", "<C-w>J", { desc = "Move window to bottom " })
+--vim.keymap.set("n", "<leader>K", "<C-w>K", { desc = "Move window to top " })
+--vim.keymap.set("n", "<leader>L", "<C-w>L", { desc = "Move window to right " })
 
-vim.keymap.set("i", ")", function()
-	local col = vim.fn.col(".")
-	local line = vim.fn.getline(".")
-	return line:sub(col, col) == ")" and "<Right>" or ")"
-end, { expr = true, silent = true })
+-- Buffer navigation mode
+--local function buffer_navigation()
+--    vim.notify("Buffer navigation: n = next, p = previous, Esc = exit")
+--
+--    local opts = { noremap = true, silent = true }
+--
+--    vim.keymap.set('n', 'n', vim.cmd.bnext, opts)
+--    vim.keymap.set('n', 'p', vim.cmd.bprevious, opts)
+--
+--    vim.keymap.set('n', '<Esc>', function()
+--        vim.keymap.del('n', 'n')
+--        vim.keymap.del('n', 'p')
+--        vim.keymap.del('n', '<Esc>')
+--        vim.notify("Buffer navigation ended")
+--    end, opts)
+--
+--    vim.cmd.bnext()
+--end
 
-vim.keymap.set("i", "]", function()
-	local col = vim.fn.col(".")
-	local line = vim.fn.getline(".")
-	return line:sub(col, col) == "]" and "<Right>" or "]"
-end, { expr = true, silent = true })
+--vim.keymap.set('n', '<leader>n', buffer_navigation)
+--"")
+--vim.keymap.set("i", ")", function()
+--	local col = vim.fn.col(".")
+--	local line = vim.fn.getline(".")
+--	return line:sub(col, col) == ")" and "<Right>" or ")"
+--end, { expr = true, silent = true })
+--
+--vim.keymap.set("i", "]", function()
+--	local col = vim.fn.col(".")
+--	local line = vim.fn.getline(".")
+--	return line:sub(col, col) == "]" and "<Right>" or "]"
+--end, { expr = true, silent = true })
+--
+--vim.keymap.set("i", "'", function()
+--	local col = vim.fn.col(".")
+--	local line = vim.fn.getline(".")
+--	return line:sub(col, col) == "'" and "<Right>" or "''<Left>"
+--end, { expr = true, silent = true })
+--
+--vim.keymap.set("i", '"', function()
+--	local col = vim.fn.col(".")
+--	local line = vim.fn.getline(".")
+--	return line:sub(col, col) == '"' and "<Right>" or '""<Left>'
+--end, { expr = true, silent = true })
+--
+--vim.keymap.set("i", ">", function()
+--	local col = vim.fn.col(".")
+--	local line = vim.fn.getline(".")
+--	return line:sub(col, col) == ">" and "<Right>" or ">"
+--end, { expr = true, silent = true })
 
-vim.keymap.set("i", "'", function()
-	local col = vim.fn.col(".")
-	local line = vim.fn.getline(".")
-	return line:sub(col, col) == "'" and "<Right>" or "''<Left>"
-end, { expr = true, silent = true })
+local function auto_pair(open, close)
+	vim.keymap.set("i", open, function()
+		local col = vim.fn.col(".")
+		local line = vim.fn.getline(".")
 
-vim.keymap.set("i", '"', function()
-	local col = vim.fn.col(".")
-	local line = vim.fn.getline(".")
-	return line:sub(col, col) == '"' and "<Right>" or '""<Left>'
-end, { expr = true, silent = true })
+		if line:sub(col, col) == close then
+			return "<Right>"
+		end
+
+		return open .. close .. "<Left>"
+	end, {
+		expr = true,
+		silent = true,
+		desc = "Auto-pair " .. open .. close,
+	})
+end
+
+auto_pair('"', '"')
+auto_pair("'", "'")
+auto_pair("(", ")")
+auto_pair("[", "]")
+auto_pair("<", ">")
 
 vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Toggle file tree" })
+
 -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
 
 -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
@@ -453,6 +530,17 @@ require("lazy").setup({
 						auto_reload_on_write = true,
 						filesystem_watchers = {
 							enable = true,
+						},
+						view = {
+							width = 25,
+							side = "left",
+							preserve_window_proportions = true,
+						},
+
+						actions = {
+							open_file = {
+								quit_on_open = false,
+							},
 						},
 					})
 				end,
@@ -937,6 +1025,9 @@ require("lazy").setup({
 
 				-- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
 				--    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
+				["<C-f>"] = { "select_next", "fallback" },
+				["<C-j>"] = { "select_prev", "fallback" },
+				["<C-k>"] = { "select_and_accept", "fallback" },
 			},
 
 			appearance = {
@@ -1139,6 +1230,124 @@ require("lazy").setup({
 })
 
 -- The line beneath this is called `modeline`. See `:help modeline`
+
+-- Automatic development layout
+--vim.api.nvim_create_autocmd("VimEnter", {
+--    once = true,
+--    callback = function()
+--        vim.schedule(function()
+--            -- Ensure NvimTree is open
+--            local api = require("nvim-tree.api")
+--
+--            if not api.tree.is_visible() then
+--                api.tree.open()
+--            end
+--
+--            -- Move to editor area
+--            vim.cmd("wincmd l")
+--
+--            -- Create bottom terminal (12 rows)
+--            vim.cmd("belowright 12split")
+--            vim.cmd("terminal")
+--
+--            -- Return to top editor area
+--            vim.cmd("wincmd k")
+--
+--            -- Split top area vertically
+--            vim.cmd("vsplit")
+--
+--            -- Focus middle editor
+--            vim.cmd("wincmd h")
+--        end)
+--    end,
+--})
+
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	callback = function()
+		vim.schedule(function()
+			-- Don't create the workspace when explicit files
+			--if vim.fn.argc() > 0 then --and vim.fn.argv(0) ~= "." then
+			--	return
+			--end
+			local args = vim.v.argv
+			local has_dot = false
+
+			for _, arg in ipairs(args) do
+				if arg == "." or arg == "./" then
+					has_dot = true
+				end
+			end
+
+			if not has_dot then
+				return
+			end
+			-- Create right editor
+			vim.cmd("vsplit")
+
+			-- Create terminal across both editors
+			vim.cmd("belowright 12split")
+			vim.cmd("terminal")
+			vim.cmd("stopinsert")
+
+			-- Return to top editor
+			vim.cmd("wincmd k")
+
+			-- Open NvimTree as a sidebar
+			require("nvim-tree.api").tree.open({
+				current_window = false,
+			})
+
+			-- Focus main editor
+			vim.cmd("wincmd h")
+		end)
+	end,
+})
+
+--vim.api.nvim_create_autocmd("VimEnter", {
+--    once = true,
+--    callback = function()
+--        vim.schedule(function()
+--            local api = require("nvim-tree.api")
+--
+--            -- Open NvimTree in its own sidebar window
+--            api.tree.open({ current_window = false })
+--
+--            -- Find an actual editor window
+--            local editor_win
+--
+--            for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+--                local buf = vim.api.nvim_win_get_buf(win)
+--
+--                if not api.tree.is_tree_buf(buf) then
+--                    editor_win = win
+--                    break
+--                end
+--            end
+--
+--            if not editor_win then
+--                return
+--            end
+--
+--            -- Focus editor, never the tree
+--            vim.api.nvim_set_current_win(editor_win)
+--
+--            -- Create bottom terminal
+--            vim.cmd("belowright 12split")
+--            vim.cmd("terminal")
+--            vim.cmd("stopinsert")
+--
+--            -- Return to editor area
+--            vim.cmd("wincmd k")
+--
+--            -- Split editor vertically
+--            vim.cmd("vsplit")
+--
+--            -- Focus middle editor
+--            vim.cmd("wincmd h")
+--        end)
+--    end,
+--})
 
 -- NOTE Enable automatic indentation
 vim.api.nvim_set_hl(0, "ColorColumn", { bg = "red" })

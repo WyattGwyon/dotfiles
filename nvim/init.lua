@@ -217,13 +217,41 @@ vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper win
 
 -- Typing { and pressing Enter will drop down on tabbed line and close }
 --vim.keymap.set("i", "{<CR>", "{<CR>}<Esc>O", { noremap = true })
-vim.keymap.set("i", "{<CR>", function()
-	return "{\n}\27O"
-end, {
-	expr = true,
-	noremap = true,
-	desc = "Insert braces on separate lines",
-})
+vim.opt.timeout = true
+vim.opt.timeoutlen = 1000
+vim.keymap.set("i", "{<CR>", "{<CR>}<C-o>O", { noremap = true })
+
+-- HTML Tags need improvement
+--vim.keymap.set("i", "><CR>", "<Esc>F<yt<Space>f>pa><ESC>T<i\\<Esc>hi<CR><CR><Up><Tab>", { noremap = true })
+--vim.keymap.set("i", "><Space><Space>", "<Esc>F<yt<Space>f>pa><ESC>T<i\\<Esc>hi", { noremap = true })
+
+vim.keymap.set("i", "><CR>", function()
+	local col = vim.fn.col(".")
+	local line = vim.fn.getline(".")
+	local before = line:sub(1, col - 1)
+
+	-- Match an opening HTML tag and extract its name
+	local tag = before:match("<([%w%-]+)[^<>]*$")
+
+	if not tag then
+		return ">"
+	end
+
+	-- Don't auto-close self-closing tags
+	if before:match("/%s*$") then
+		return ">"
+	end
+
+	return "></" .. tag .. "><Left><Left>"
+end, { expr = true, silent = true })
+
+--vim.keymap.set("i", "{<CR>", function()
+--	return "{\n}\27O"
+--end, {
+--	expr = true,
+--	noremap = true,
+--	desc = "Insert braces on separate lines",
+--})
 
 vim.keymap.set("i", "(", "()<Esc>i", { noremap = true })
 vim.keymap.set("i", "<", "<><Esc>i", { noremap = true })
@@ -235,7 +263,7 @@ vim.keymap.set("n", "<C-j>", "ddp", { desc = "Swap lines below" })
 vim.keymap.set("n", "<leader>n", vim.cmd.bnext)
 vim.keymap.set("n", "<leader>p", vim.cmd.bprevious)
 vim.keymap.set("n", "<leader>w", "<C-w>")
---(
+
 -- Navigate between splits using leader + hjkl
 --vim.keymap.set("n", "<leader>h", "<C-w>h", { desc = "Move to left window" })
 --vim.keymap.set("n", "<leader>j", "<C-w>j", { desc = "Move to bottom window" })
@@ -268,59 +296,65 @@ vim.keymap.set("n", "<leader>w", "<C-w>")
 --end
 
 --vim.keymap.set('n', '<leader>n', buffer_navigation)
---"")
---vim.keymap.set("i", ")", function()
---	local col = vim.fn.col(".")
---	local line = vim.fn.getline(".")
---	return line:sub(col, col) == ")" and "<Right>" or ")"
---end, { expr = true, silent = true })
---
---vim.keymap.set("i", "]", function()
---	local col = vim.fn.col(".")
---	local line = vim.fn.getline(".")
---	return line:sub(col, col) == "]" and "<Right>" or "]"
---end, { expr = true, silent = true })
---
---vim.keymap.set("i", "'", function()
---	local col = vim.fn.col(".")
---	local line = vim.fn.getline(".")
---	return line:sub(col, col) == "'" and "<Right>" or "''<Left>"
---end, { expr = true, silent = true })
---
---vim.keymap.set("i", '"', function()
---	local col = vim.fn.col(".")
---	local line = vim.fn.getline(".")
---	return line:sub(col, col) == '"' and "<Right>" or '""<Left>'
---end, { expr = true, silent = true })
---
---vim.keymap.set("i", ">", function()
---	local col = vim.fn.col(".")
---	local line = vim.fn.getline(".")
---	return line:sub(col, col) == ">" and "<Right>" or ">"
---end, { expr = true, silent = true })
 
-local function auto_pair(open, close)
-	vim.keymap.set("i", open, function()
-		local col = vim.fn.col(".")
-		local line = vim.fn.getline(".")
+vim.keymap.set("i", ")", function()
+	local col = vim.fn.col(".")
+	local line = vim.fn.getline(".")
+	return line:sub(col, col) == ")" and "<Right>" or ")"
+end, { expr = true, silent = true })
 
-		if line:sub(col, col) == close then
-			return "<Right>"
-		end
+vim.keymap.set("i", "]", function()
+	local col = vim.fn.col(".")
+	local line = vim.fn.getline(".")
+	return line:sub(col, col) == "]" and "<Right>" or "]"
+end, { expr = true, silent = true })
 
-		return open .. close .. "<Left>"
-	end, {
-		expr = true,
-		silent = true,
-		desc = "Auto-pair " .. open .. close,
-	})
-end
+vim.keymap.set("i", "'", function()
+	local col = vim.fn.col(".")
+	local line = vim.fn.getline(".")
+	return line:sub(col, col) == "'" and "<Right>" or "''<Left>"
+end, { expr = true, silent = true })
 
-auto_pair('"', '"')
-auto_pair("'", "'")
-auto_pair("(", ")")
-auto_pair("[", "]")
-auto_pair("<", ">")
+vim.keymap.set("i", '"', function()
+	local col = vim.fn.col(".")
+	local line = vim.fn.getline(".")
+	return line:sub(col, col) == '"' and "<Right>" or '""<Left>'
+end, { expr = true, silent = true })
+
+vim.keymap.set("i", ">", function()
+	local col = vim.fn.col(".")
+	local line = vim.fn.getline(".")
+	return line:sub(col, col) == ">" and "<Right>" or ">"
+end, { expr = true, silent = true })
+
+vim.keymap.set("i", "}", function()
+	local col = vim.fn.col(".")
+	local line = vim.fn.getline(".")
+	return line:sub(col, col) == "}" and "<Right>" or "}"
+end, { expr = true, silent = true })
+
+--local function auto_pair(open, close)
+--	vim.keymap.set("i", open, function()
+--		local col = vim.fn.col(".")
+--		local line = vim.fn.getline(".")
+--
+--		if line:sub(col, col) == close then
+--			return "<Right>"
+--		end
+--
+--		return open .. close .. "<Left>"
+--	end, {
+--		expr = true,
+--		silent = true,
+--		desc = "Auto-pair " .. open .. close,
+--	})
+--end
+--
+--auto_pair('"', '"')
+--auto_pair("'", "'")
+--auto_pair("(", ")")
+--auto_pair("[", "]")
+--auto_pair("<", ">")
 
 vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Toggle file tree" })
 
